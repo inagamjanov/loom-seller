@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loom — Sotuvchilar So'rovnomasi</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --card: #111111;
+    --card-hover: #161616;
+    --border: #222222;
+    --border-focus: #c9a84c;
+    --gold: #c9a84c;
+    --gold-dim: rgba(201,168,76,0.15);
+    --gold-glow: rgba(201,168,76,0.3);
+    --text: #f0ece4;
+    --text-dim: #8a8578;
+    --text-mid: #b5ad9e;
+    --error: #e05555;
+    --success: #4ecb71;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    padding: 48px 24px 40px;
+    background: linear-gradient(180deg, rgba(201,168,76,0.06) 0%, transparent 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .logo-sub {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .header p {
+    font-size: 14px;
+    color: var(--text-dim);
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* Meta fields row */
+  .meta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  @media (max-width: 500px) {
+    .meta-row { grid-template-columns: 1fr; }
+  }
+
+  /* Sections */
+  .section {
+    margin-bottom: 36px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .section:nth-child(2) { animation-delay: 0.05s; }
+  .section:nth-child(3) { animation-delay: 0.1s; }
+  .section:nth-child(4) { animation-delay: 0.15s; }
+  .section:nth-child(5) { animation-delay: 0.2s; }
+  .section:nth-child(6) { animation-delay: 0.25s; }
+  .section:nth-child(7) { animation-delay: 0.3s; }
+  .section:nth-child(8) { animation-delay: 0.35s; }
+  .section:nth-child(9) { animation-delay: 0.4s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--gold-dim);
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Question blocks */
+  .q-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .q-block:hover {
+    border-color: #333;
+    background: var(--card-hover);
+  }
+  .q-block:focus-within {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px var(--gold-dim);
+  }
+
+  .q-label {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .q-num {
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .q-text {
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .q-text-ru {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-style: italic;
+    margin-left: 23px;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  /* Inputs */
+  input[type="text"],
+  input[type="number"],
+  textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    margin-left: 23px;
+    width: calc(100% - 23px);
+  }
+  input:focus, textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-dim);
+  }
+  input::placeholder, textarea::placeholder {
+    color: var(--text-dim);
+    opacity: 0.6;
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* Radio / Checkbox groups */
+  .options-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: 23px;
+  }
+  .option-pill {
+    position: relative;
+    cursor: pointer;
+  }
+  .option-pill input {
+    position: absolute;
+    opacity: 0;
+    width: 0; height: 0;
+  }
+  .option-pill span {
+    display: inline-block;
+    padding: 8px 18px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 13px;
+    color: var(--text-mid);
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .option-pill:hover span {
+    border-color: #444;
+    color: var(--text);
+  }
+  .option-pill input:checked + span {
+    background: var(--gold-dim);
+    border-color: var(--gold);
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  /* Multi-checkbox */
+  .check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: 23px;
+  }
+
+  /* Submit */
+  .submit-area {
+    text-align: center;
+    margin-top: 48px;
+  }
+  .submit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--gold), #b8943f);
+    color: #0a0a0a;
+    border: none;
+    padding: 16px 48px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px var(--gold-glow);
+  }
+  .submit-btn:active {
+    transform: translateY(0);
+  }
+  .submit-btn:disabled {
+    background: #333;
+    color: #666;
+    cursor: not-allowed;
+    opacity: 0.5;
+    transform: none;
+    box-shadow: none;
+  }
+  .submit-btn:disabled:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .submit-btn .spinner {
+    display: none;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(10,10,10,0.3);
+    border-top-color: #0a0a0a;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+  .submit-btn.loading .spinner { display: inline-block; }
+  .submit-btn.loading svg { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .validation-hint {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    transition: opacity 0.3s;
+  }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), #e0c76a);
+    z-index: 1000;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 12px var(--gold-glow);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--card);
+    border: 1px solid var(--success);
+    color: var(--success);
+    padding: 16px 32px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 10000;
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Optional tag */
+  .optional-tag {
+    display: inline-block;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.04);
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .container { padding: 20px 14px 60px; }
+    .header { padding: 32px 16px 28px; }
+    .logo { font-size: 32px; letter-spacing: 6px; }
+    .header h1 { font-size: 18px; }
+    .q-block { padding: 16px 18px; }
+    input[type="text"], input[type="number"], textarea {
+      margin-left: 0;
+      width: 100%;
+    }
+    .options-group, .check-group { margin-left: 0; }
+    .q-text-ru { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar" style="width: 0%"></div>
+
+<div class="container">
+  <div class="header">
+    <img src="data:image/png;base64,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" alt="Loom" style="width:90px;height:90px;margin-bottom:16px;border-radius:16px;">
+    <div class="logo">LOOM</div>
+    <div class="logo-sub">Fashion Marketplace</div>
+    <h1>Customer Development — Sotuvchilar So'rovnomasi</h1>
+    <p>Ushbu so'rovnoma Loom platformasini ishlab chiqish uchun sotuvchilarning ehtiyojlarini o'rganishga qaratilgan.<br>
+    <em>Данный опросник направлен на изучение потребностей продавцов для разработки платформы Loom.</em></p>
+  </div>
+
+  <form id="surveyForm" onsubmit="handleSubmit(event)">
+
+    <!-- SECTION 1: General Info -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <div class="section-title">Umumiy ma'lumotlar / Общая информация</div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">1</span><span class="q-text">Do'kon/brend nomi</span></div>
+        <div class="q-text-ru">Название магазина/бренда</div>
+        <input type="text" name="q1" placeholder="Do'kon nomi">
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">2</span><span class="q-text">Egasi ismi va familiyasi</span></div>
+        <div class="q-text-ru">Имя и фамилия владельца</div>
+        <input type="text" name="q2" placeholder="Ism va familiya">
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">3</span><span class="q-text">Telefon raqami</span></div>
+        <div class="q-text-ru">Номер телефона</div>
+        <input type="text" name="q3" placeholder="+998 XX XXX XX XX">
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">4</span><span class="q-text">Do'kon manzili</span></div>
+        <div class="q-text-ru">Адрес магазина</div>
+        <input type="text" name="q4" placeholder="Manzil">
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">5</span><span class="q-text">Instagram / Telegram / Veb-sayt (agar bo'lsa)</span></div>
+        <div class="q-text-ru">Instagram / Telegram / Сайт (если есть)</div>
+        <input type="text" name="q5" placeholder="@username yoki link">
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">6</span><span class="q-text">Qancha vaqtdan beri savdo qilyapsiz?</span></div>
+        <div class="q-text-ru">Сколько лет вы в торговле?</div>
+        <input type="text" name="q6" placeholder="Masalan: 3 yil">
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">7</span><span class="q-text">Qancha xodimingiz bor?</span></div>
+        <div class="q-text-ru">Сколько у вас сотрудников?</div>
+        <input type="text" name="q7" placeholder="Masalan: 5">
+      </div>
+    </div>
+
+    <!-- SECTION 2: Products & Assortment -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">2</div>
+        <div class="section-title">Mahsulot va assortiment / Товары и ассортимент</div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">8</span><span class="q-text">Asosan qanday tovarlar sotasiz?</span></div>
+        <div class="q-text-ru">Какие товары вы продаёте?</div>
+        <div class="check-group">
+          <label class="option-pill"><input type="checkbox" name="q8" value="Erkaklar / Мужское"><span>Erkaklar / Мужское</span></label>
+          <label class="option-pill"><input type="checkbox" name="q8" value="Ayollar / Женское"><span>Ayollar / Женское</span></label>
+          <label class="option-pill"><input type="checkbox" name="q8" value="Bolalar / Детское"><span>Bolalar / Детское</span></label>
+          <label class="option-pill"><input type="checkbox" name="q8" value="Aksessuarlar / Аксессуары"><span>Aksessuarlar / Аксессуары</span></label>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">9</span><span class="q-text">Qanday brendlar bilan ishlaysiz?</span></div>
+        <div class="q-text-ru">С какими брендами работаете?</div>
+        <textarea name="q9" placeholder="Brendlar ro'yxati..."></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">10</span><span class="q-text">Mahsulotlaringiz narx segmenti qanday?</span></div>
+        <div class="q-text-ru">К какому ценовому сегменту относятся ваши товары?</div>
+        <div class="options-group">
+          <label class="option-pill"><input type="radio" name="q10" value="Arzon / Бюджет"><span>Arzon / Бюджет</span></label>
+          <label class="option-pill"><input type="radio" name="q10" value="O'rta / Средний"><span>O'rta / Средний</span></label>
+          <label class="option-pill"><input type="radio" name="q10" value="Premium"><span>Premium</span></label>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">11</span><span class="q-text">Mahsulotlarni qayerdan olib kelasiz?</span></div>
+        <div class="q-text-ru">Откуда вы привозите товары?</div>
+        <div class="check-group">
+          <label class="option-pill"><input type="checkbox" name="q11" value="Xitoy / Китай"><span>Xitoy / Китай</span></label>
+          <label class="option-pill"><input type="checkbox" name="q11" value="Turkiya / Турция"><span>Turkiya / Турция</span></label>
+          <label class="option-pill"><input type="checkbox" name="q11" value="Koreya / Корея"><span>Koreya / Корея</span></label>
+          <label class="option-pill"><input type="checkbox" name="q11" value="Mahalliy / Местное"><span>Mahalliy / Местное</span></label>
+        </div>
+        <input type="text" name="q11_other" placeholder="Boshqa / Другое..." style="margin-top:8px;">
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">12</span><span class="q-text">Oyiga o'rtacha nechta mahsulot sotasiz?</span></div>
+        <div class="q-text-ru">Сколько единиц товара вы продаёте в месяц?</div>
+        <input type="text" name="q12" placeholder="Masalan: 500">
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">13</span><span class="q-text">Eng ko'p sotiladigan tovar turlari?</span></div>
+        <div class="q-text-ru">Самые популярные категории товаров?</div>
+        <textarea name="q13" placeholder="Masalan: ko'ylaklar, sport kiyimlar..."></textarea>
+      </div>
+    </div>
+
+    <!-- SECTION 3: Sales Channels -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">3</div>
+        <div class="section-title">Sotuv kanallari / Каналы продаж</div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">14</span><span class="q-text">Hozirda onlayn sotuvni amalga oshiryapsizmi?</span></div>
+        <div class="q-text-ru">Продаёте ли вы сейчас онлайн?</div>
+        <div class="options-group">
+          <label class="option-pill"><input type="radio" name="q14" value="Ha / Да"><span>Ha / Да</span></label>
+          <label class="option-pill"><input type="radio" name="q14" value="Yo'q / Нет"><span>Yo'q / Нет</span></label>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">15</span><span class="q-text">Agar ha — qaysi platformada?</span></div>
+        <div class="q-text-ru">Если да — на какой платформе?</div>
+        <div class="check-group">
+          <label class="option-pill"><input type="checkbox" name="q15" value="Instagram"><span>Instagram</span></label>
+          <label class="option-pill"><input type="checkbox" name="q15" value="Telegram"><span>Telegram</span></label>
+          <label class="option-pill"><input type="checkbox" name="q15" value="OLX"><span>OLX</span></label>
+          <label class="option-pill"><input type="checkbox" name="q15" value="Uzum"><span>Uzum</span></label>
+        </div>
+        <input type="text" name="q15_other" placeholder="Boshqa / Другое..." style="margin-top:8px;">
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">16</span><span class="q-text">Onlayn sotuv umumiy sotuvning necha foizini tashkil qiladi?</span></div>
+        <div class="q-text-ru">Какой процент продаж приходится на онлайн?</div>
+        <input type="text" name="q16" placeholder="Masalan: 30%">
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">17</span><span class="q-text">Onlayn sotuvda eng katta qiyinchilik nima?</span></div>
+        <div class="q-text-ru">Какая самая большая проблема в онлайн-продажах?</div>
+        <textarea name="q17" placeholder="Muammolarni tushuntiring..."></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">18</span><span class="q-text">Hozirda reklama yoki marketing qilyapsizmi?</span></div>
+        <div class="q-text-ru">Занимаетесь ли маркетингом сейчас?</div>
+        <div class="check-group">
+          <label class="option-pill"><input type="checkbox" name="q18" value="Instagram ads"><span>Instagram ads</span></label>
+          <label class="option-pill"><input type="checkbox" name="q18" value="Telegram"><span>Telegram</span></label>
+          <label class="option-pill"><input type="checkbox" name="q18" value="Influenserlar / Блогеры"><span>Influenserlar / Блогеры</span></label>
+          <label class="option-pill"><input type="checkbox" name="q18" value="Yo'q / Нет"><span>Yo'q / Нет</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: Problems & Needs -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">4</div>
+        <div class="section-title">Muammolar va ehtiyojlar / Проблемы и потребности</div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">19</span><span class="q-text">Biznesingizda eng katta qiyinchilik nima?</span></div>
+        <div class="q-text-ru">Главные трудности в вашем бизнесе?</div>
+        <div class="check-group">
+          <label class="option-pill"><input type="checkbox" name="q19" value="Mijozlar topish / Клиенты"><span>Mijozlar topish / Клиенты</span></label>
+          <label class="option-pill"><input type="checkbox" name="q19" value="Logistika / Логистика"><span>Logistika / Логистика</span></label>
+          <label class="option-pill"><input type="checkbox" name="q19" value="Raqobat / Конкуренция"><span>Raqobat / Конкуренция</span></label>
+          <label class="option-pill"><input type="checkbox" name="q19" value="Narx / Цены"><span>Narx / Цены</span></label>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">20</span><span class="q-text">Hozirda mijozlarni qanday jalb qilyapsiz?</span></div>
+        <div class="q-text-ru">Как сейчас привлекаете клиентов?</div>
+        <textarea name="q20" placeholder="Usullaringizni tushuntiring..."></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">21</span><span class="q-text">Takroriy xaridlar qiluvchi mijozlar ko'pmi?</span></div>
+        <div class="q-text-ru">Много ли повторных покупателей?</div>
+        <div class="options-group">
+          <label class="option-pill"><input type="radio" name="q21" value="Ha, ko'p / Да, много"><span>Ha, ko'p / Да, много</span></label>
+          <label class="option-pill"><input type="radio" name="q21" value="O'rtacha / Средне"><span>O'rtacha / Средне</span></label>
+          <label class="option-pill"><input type="radio" name="q21" value="Kam / Мало"><span>Kam / Мало</span></label>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">22</span><span class="q-text">Mijozlar bilan aloqa qanday?</span></div>
+        <div class="q-text-ru">Как вы общаетесь с клиентами?</div>
+        <div class="check-group">
+          <label class="option-pill"><input type="checkbox" name="q22" value="Telefon / Звонки"><span>Telefon / Звонки</span></label>
+          <label class="option-pill"><input type="checkbox" name="q22" value="Chat / Чат"><span>Chat / Чат</span></label>
+          <label class="option-pill"><input type="checkbox" name="q22" value="Yuzma-yuz / Лично"><span>Yuzma-yuz / Лично</span></label>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">23</span><span class="q-text">Tovar yetkazib berishda muammolar bormi?</span></div>
+        <div class="q-text-ru">Есть ли проблемы с доставкой товаров?</div>
+        <textarea name="q23" placeholder="Muammolarni tushuntiring..."></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">24</span><span class="q-text">To'lov usullari: qanday usullar mavjud?</span></div>
+        <div class="q-text-ru">Какие способы оплаты доступны?</div>
+        <div class="check-group">
+          <label class="option-pill"><input type="checkbox" name="q24" value="Naqd / Наличные"><span>Naqd / Наличные</span></label>
+          <label class="option-pill"><input type="checkbox" name="q24" value="Karta / Карта"><span>Karta / Карта</span></label>
+          <label class="option-pill"><input type="checkbox" name="q24" value="Click"><span>Click</span></label>
+          <label class="option-pill"><input type="checkbox" name="q24" value="Payme"><span>Payme</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: About Loom -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">5</div>
+        <div class="section-title">Loom Marketplace haqida / О Loom Marketplace</div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">25</span><span class="q-text">Fashion marketplace platformalari haqida eshitganmisiz?</span></div>
+        <div class="q-text-ru">Слышали ли вы о fashion-маркетплейсах? (Farfetch, ASOS, Uzum)</div>
+        <div class="options-group">
+          <label class="option-pill"><input type="radio" name="q25" value="Ha / Да"><span>Ha / Да</span></label>
+          <label class="option-pill"><input type="radio" name="q25" value="Yo'q / Нет"><span>Yo'q / Нет</span></label>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">26</span><span class="q-text">Bitta platformada mahsulot joylab, onlayn buyurtma olish imkoni bo'lsa — foydalanarmidingiz?</span></div>
+        <div class="q-text-ru">Если бы была платформа для размещения товаров и получения заказов — пользовались бы?</div>
+        <div class="options-group">
+          <label class="option-pill"><input type="radio" name="q26" value="Ha / Да"><span>Ha / Да</span></label>
+          <label class="option-pill"><input type="radio" name="q26" value="Balki / Возможно"><span>Balki / Возможно</span></label>
+          <label class="option-pill"><input type="radio" name="q26" value="Yo'q / Нет"><span>Yo'q / Нет</span></label>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">27</span><span class="q-text">Platformada qanday funksiyalar muhim?</span></div>
+        <div class="q-text-ru">Какие функции важны?</div>
+        <div class="check-group">
+          <label class="option-pill"><input type="checkbox" name="q27" value="Buyurtma boshqarish / Управление заказами"><span>Buyurtma boshqarish</span></label>
+          <label class="option-pill"><input type="checkbox" name="q27" value="Statistika / Статистика"><span>Statistika</span></label>
+          <label class="option-pill"><input type="checkbox" name="q27" value="Chat / Чат"><span>Chat</span></label>
+          <label class="option-pill"><input type="checkbox" name="q27" value="Reklama / Реклама"><span>Reklama</span></label>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">28</span><span class="q-text">Oylik komissiya to'lashga tayyormisiz? Qancha maqbul?</span></div>
+        <div class="q-text-ru">Готовы ли платить ежемесячную комиссию? Какая сумма приемлема?</div>
+        <textarea name="q28" placeholder="Masalan: Ha, 500 000 so'mgacha"></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">29</span><span class="q-text">Yoki har bir sotuvdan foiz olish modeli qulayroqmi? Necha foiz?</span></div>
+        <div class="q-text-ru">Или удобнее комиссия за каждую продажу? Какой процент?</div>
+        <textarea name="q29" placeholder="Masalan: Ha, 5-10%"></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">30</span><span class="q-text">Mahsulot rasmlari, tavsiflar tayyorlashda yordam kerakmi?</span></div>
+        <div class="q-text-ru">Нужна ли помощь в подготовке фото и описаний товаров?</div>
+        <div class="options-group">
+          <label class="option-pill"><input type="radio" name="q30" value="Ha / Да"><span>Ha / Да</span></label>
+          <label class="option-pill"><input type="radio" name="q30" value="Yo'q / Нет"><span>Yo'q / Нет</span></label>
+          <label class="option-pill"><input type="radio" name="q30" value="Qisman / Частично"><span>Qisman / Частично</span></label>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">31</span><span class="q-text">Yetkazib berish xizmatini platforma taklif qilsa — foydalanarmidingiz?</span></div>
+        <div class="q-text-ru">Если бы платформа предлагала доставку — воспользовались бы?</div>
+        <div class="options-group">
+          <label class="option-pill"><input type="radio" name="q31" value="Ha / Да"><span>Ha / Да</span></label>
+          <label class="option-pill"><input type="radio" name="q31" value="Balki / Возможно"><span>Balki / Возможно</span></label>
+          <label class="option-pill"><input type="radio" name="q31" value="Yo'q / Нет"><span>Yo'q / Нет</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6: Competition & Market -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">6</div>
+        <div class="section-title">Raqobat va bozor / Конкуренция и рынок</div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">32</span><span class="q-text">Asosiy raqobatchilaringiz kimlar?</span></div>
+        <div class="q-text-ru">Кто ваши основные конкуренты?</div>
+        <textarea name="q32" placeholder="Raqobatchilar..."></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">33</span><span class="q-text">Raqobatchilaringizdan nimasi bilan farq qilasiz?</span></div>
+        <div class="q-text-ru">Чем вы отличаетесь от конкурентов?</div>
+        <textarea name="q33" placeholder="Farqingiz..."></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">34</span><span class="q-text">Bozorda qanday trend ko'ryapsiz?</span></div>
+        <div class="q-text-ru">Какие тренды вы замечаете? (спрос, цены, поведение)</div>
+        <textarea name="q34" placeholder="Trendlar..."></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">35</span><span class="q-text">Mavsumiy o'zgarishlar bormi? Qaysi oylar eng yaxshi/yomon?</span></div>
+        <div class="q-text-ru">Есть ли сезонность? Какие месяцы лучшие/худшие?</div>
+        <textarea name="q35" placeholder="Masalan: Mart-May eng yaxshi..."></textarea>
+      </div>
+    </div>
+
+    <!-- SECTION 7: Technology & Readiness -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">7</div>
+        <div class="section-title">Texnologiya va tayyorlik / Технологии и готовность</div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">36</span><span class="q-text">Hozirda qanday dasturlar ishlatayapsiz?</span></div>
+        <div class="q-text-ru">Какие программы вы сейчас используете?</div>
+        <div class="check-group">
+          <label class="option-pill"><input type="checkbox" name="q36" value="1C"><span>1C</span></label>
+          <label class="option-pill"><input type="checkbox" name="q36" value="Excel"><span>Excel</span></label>
+          <label class="option-pill"><input type="checkbox" name="q36" value="CRM"><span>CRM</span></label>
+          <label class="option-pill"><input type="checkbox" name="q36" value="Hech narsa / Ничего"><span>Hech narsa / Ничего</span></label>
+        </div>
+        <input type="text" name="q36_other" placeholder="Boshqa / Другое..." style="margin-top:8px;">
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">37</span><span class="q-text">Smartfon yoki kompyuter orqali ishlaysizmi?</span></div>
+        <div class="q-text-ru">Работаете через смартфон или компьютер?</div>
+        <div class="options-group">
+          <label class="option-pill"><input type="radio" name="q37" value="Smartfon / Смартфон"><span>Smartfon / Смартфон</span></label>
+          <label class="option-pill"><input type="radio" name="q37" value="Kompyuter / Компьютер"><span>Kompyuter / Компьютер</span></label>
+          <label class="option-pill"><input type="radio" name="q37" value="Ikkalasi / Оба"><span>Ikkalasi / Оба</span></label>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">38</span><span class="q-text">Onlayn platformada ishlashga tayyor xodimingiz bormi?</span></div>
+        <div class="q-text-ru">Есть ли сотрудник, готовый работать с онлайн-платформой?</div>
+        <div class="options-group">
+          <label class="option-pill"><input type="radio" name="q38" value="Ha / Да"><span>Ha / Да</span></label>
+          <label class="option-pill"><input type="radio" name="q38" value="Yo'q / Нет"><span>Yo'q / Нет</span></label>
+          <label class="option-pill"><input type="radio" name="q38" value="O'zim / Сам"><span>O'zim / Сам</span></label>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">39</span><span class="q-text">Qanday yordamga muhtojsiz?</span></div>
+        <div class="q-text-ru">Какая поддержка нужна?</div>
+        <div class="check-group">
+          <label class="option-pill"><input type="checkbox" name="q39" value="Treninglar / Обучение"><span>Treninglar / Обучение</span></label>
+          <label class="option-pill"><input type="checkbox" name="q39" value="Texnik yordam / Техподдержка"><span>Texnik yordam / Техподдержка</span></label>
+          <label class="option-pill"><input type="checkbox" name="q39" value="Kontent / Контент"><span>Kontent / Контент</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 8: Additional -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-num">8</div>
+        <div class="section-title">Qo'shimcha / Дополнительно</div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">40</span><span class="q-text">Yana biror taklifingiz yoki savolingiz bormi?</span></div>
+        <div class="q-text-ru">Есть ли дополнительные предложения или вопросы?</div>
+        <textarea name="q40" placeholder="Takliflar va savollar..."></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">41</span><span class="q-text">Biz bilan hamkorlik qilishga qiziqasizmi?</span></div>
+        <div class="q-text-ru">Интересно ли сотрудничество?</div>
+        <div class="options-group">
+          <label class="option-pill"><input type="radio" name="q41" value="Ha / Да"><span>Ha / Да</span></label>
+          <label class="option-pill"><input type="radio" name="q41" value="Yo'q / Нет"><span>Yo'q / Нет</span></label>
+          <label class="option-pill"><input type="radio" name="q41" value="O'ylab ko'raman / Подумаю"><span>O'ylab ko'raman / Подумаю</span></label>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">42</span><span class="q-text">Aloqa uchun qulay vaqt va usul</span></div>
+        <div class="q-text-ru">Удобное время и способ связи</div>
+        <input type="text" name="q42" placeholder="Telegram: @username yoki telefon raqam">
+      </div>
+    </div>
+
+    <!-- Additional Notes -->
+    <div class="q-block" style="margin-bottom:0">
+      <div class="q-label"><span class="q-num" style="background:transparent;color:var(--text-dim);">+</span><span class="q-text">Qo'shimcha izohlar / Дополнительные заметки</span></div>
+      <textarea name="notes" placeholder="Intervyuer uchun qo'shimcha izohlar..." style="min-height:100px;margin-left:0;width:100%;margin-top:12px;"></textarea>
+    </div>
+
+    <!-- Submit -->
+    <div class="submit-area">
+      <div class="validation-hint" id="validationHint">Barcha savollarga javob bering / Ответьте на все вопросы</div>
+      <button type="submit" class="submit-btn" id="submitBtn" disabled>
+        <span class="spinner"></span>
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        Yuborish / Отправить
+      </button>
+      <div class="footer-note">
+        Vaqtingiz uchun rahmat! / Спасибо за ваше время!<br>
+        <em>Barcha javoblar maxfiy saqlanadi / Все ответы конфиденциальны</em>
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<div class="toast" id="toast">Javoblar saqlandi! / Ответы сохранены!</div>
+
+<script>
+  var form = document.getElementById('surveyForm');
+  var inputs = form.querySelectorAll('input, textarea');
+  var progressBar = document.getElementById('progressBar');
+  var submitBtn = document.getElementById('submitBtn');
+  var validationHint = document.getElementById('validationHint');
+
+  var requiredFields = {
+    text: ['q1','q2','q3','q4','q5','q6','q7','q9','q12','q13','q16','q17','q20','q23','q28','q29','q32','q33','q34','q35','q40','q42'],
+    radio: ['q10','q14','q21','q25','q26','q30','q31','q37','q38','q41'],
+    checkbox: ['q8','q11','q15','q18','q19','q22','q24','q27','q36','q39']
+  };
+  var totalRequired = requiredFields.text.length + requiredFields.radio.length + requiredFields.checkbox.length;
+
+  function getFilledCount() {
+    var filled = 0;
+    requiredFields.text.forEach(function(name) {
+      var el = form.querySelector('[name="' + name + '"]');
+      if (el && el.value.trim()) filled++;
+    });
+    requiredFields.radio.forEach(function(name) {
+      if (form.querySelector('input[name="' + name + '"]:checked')) filled++;
+    });
+    requiredFields.checkbox.forEach(function(name) {
+      if (form.querySelector('input[name="' + name + '"]:checked')) filled++;
+    });
+    return filled;
+  }
+
+  function updateProgress() {
+    var filled = getFilledCount();
+    var pct = Math.min((filled / totalRequired) * 100, 100);
+    progressBar.style.width = pct + '%';
+    if (filled >= totalRequired) {
+      submitBtn.disabled = false;
+      validationHint.style.opacity = '0';
+    } else {
+      submitBtn.disabled = true;
+      validationHint.style.opacity = '1';
+    }
+  }
+
+  inputs.forEach(function(input) {
+    input.addEventListener('input', updateProgress);
+    input.addEventListener('change', updateProgress);
+  });
+
+  var labels = {
+    q1: "Do'kon/brend nomi", q2: "Egasi ismi", q3: "Telefon", q4: "Manzil",
+    q5: "Ijtimoiy tarmoq", q6: "Savdo tajribasi", q7: "Xodimlar soni",
+    q8: "Tovar turlari", q9: "Brendlar", q10: "Narx segmenti", q11: "Import manbasi",
+    q12: "Oylik sotuv soni", q13: "Eng ko'p sotiladigan", q14: "Onlayn sotuv",
+    q15: "Platformalar", q16: "Onlayn sotuv foizi", q17: "Onlayn qiyinchilik",
+    q18: "Marketing", q19: "Biznes qiyinchiliklari", q20: "Mijoz jalb qilish",
+    q21: "Takroriy xaridorlar", q22: "Mijoz aloqasi", q23: "Yetkazish muammolari",
+    q24: "To'lov usullari", q25: "Marketplace bilimi", q26: "Platforma qiziqishi",
+    q27: "Muhim funksiyalar", q28: "Oylik komissiya", q29: "Foizli model",
+    q30: "Kontent yordami", q31: "Yetkazish xizmati", q32: "Raqobatchilar",
+    q33: "Raqobatdan farq", q34: "Bozor trendlari", q35: "Mavsumiylik",
+    q36: "Dasturlar", q37: "Qurilma", q38: "Onlayn xodim", q39: "Yordam turi",
+    q40: "Qo'shimcha takliflar", q41: "Hamkorlik qiziqlishi", q42: "Aloqa usuli"
+  };
+
+  var sections = [
+    { title: "\ud83d\udccc UMUMIY MA'LUMOTLAR", qs: [1,2,3,4,5,6,7] },
+    { title: "\ud83d\udce6 MAHSULOT VA ASSORTIMENT", qs: [8,9,10,11,12,13] },
+    { title: "\ud83d\udcf1 SOTUV KANALLARI", qs: [14,15,16,17,18] },
+    { title: "\u26a0\ufe0f MUAMMOLAR VA EHTIYOJLAR", qs: [19,20,21,22,23,24] },
+    { title: "\u2b50 LOOM MARKETPLACE HAQIDA", qs: [25,26,27,28,29,30,31] },
+    { title: "\ud83c\udfc6 RAQOBAT VA BOZOR", qs: [32,33,34,35] },
+    { title: "\ud83d\udcbb TEXNOLOGIYA", qs: [36,37,38,39] },
+    { title: "\ud83d\udcdd QO'SHIMCHA", qs: [40,41,42] }
+  ];
+
+  function collectFormData() {
+    var data = {};
+    for (var i = 1; i <= 42; i++) {
+      var name = 'q' + i;
+      var textEl = form.querySelector('input[name="' + name + '"][type="text"], textarea[name="' + name + '"]');
+      if (textEl) { data[name] = textEl.value.trim(); continue; }
+      var radio = form.querySelector('input[name="' + name + '"]:checked');
+      if (radio) { data[name] = radio.value; continue; }
+      var checks = form.querySelectorAll('input[name="' + name + '"]:checked');
+      if (checks.length > 0) {
+        data[name] = Array.from(checks).map(function(c) { return c.value; }).join(', ');
+        continue;
+      }
+      data[name] = '';
+    }
+    ['q11_other','q15_other','q36_other'].forEach(function(n) {
+      var el = form.querySelector('[name="' + n + '"]');
+      if (el && el.value.trim()) {
+        var base = n.replace('_other','');
+        if (data[base]) data[base] += ', ' + el.value.trim();
+        else data[base] = el.value.trim();
+      }
+    });
+    var notes = form.querySelector('textarea[name="notes"]');
+    if (notes && notes.value.trim()) data['notes'] = notes.value.trim();
+    return data;
+  }
+
+  function buildMessage(data) {
+    var now = new Date();
+    var date = now.toLocaleDateString('uz-UZ') + ' ' + now.toLocaleTimeString('uz-UZ', {hour:'2-digit', minute:'2-digit'});
+    var msg = '\ud83d\udccb LOOM CUSTDEV \u2014 SOTUVCHI JAVOB\n';
+    msg += '\ud83d\udcc5 ' + date + '\n';
+    msg += '\ud83c\udfea ' + (data.q1 || "Noma'lum") + '\n';
+    msg += '\ud83d\udc64 ' + (data.q2 || "") + '\n';
+    msg += '\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n';
+    sections.forEach(function(section) {
+      msg += section.title + '\n\n';
+      section.qs.forEach(function(qNum) {
+        var key = 'q' + qNum;
+        var label = labels[key] || key;
+        var answer = data[key] || '\u2014';
+        msg += qNum + '. ' + label + '\n\u27a4 ' + answer + '\n\n';
+      });
+    });
+    if (data.notes) {
+      msg += "\ud83d\uddd2 QO'SHIMCHA IZOHLAR\n\u27a4 " + data.notes + '\n';
+    }
+    msg += '\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n';
+    msg += 'Loom Fashion Marketplace \ud83e\udea1';
+    return msg;
+  }
+
+  async function sendToTelegram(data) {
+    var BOT_TOKEN = '8799233590:AAE8c4UhkthkRVPN8zvtZycSELPY3YrBJ74';
+    var CHAT_ID = '-1002492360300';
+    var message = buildMessage(data);
+    var response = await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: CHAT_ID, text: message, parse_mode: '' })
+    });
+    var result = await response.json();
+    console.log('Telegram:', result);
+    if (!result.ok) throw new Error(result.description || 'Telegram xatolik');
+    return true;
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    submitBtn.classList.add('loading');
+    submitBtn.disabled = true;
+    try {
+      var data = collectFormData();
+      await sendToTelegram(data);
+      var toast = document.getElementById('toast');
+      toast.textContent = '\u2705 Javoblar yuborildi! / \u041e\u0442\u0432\u0435\u0442\u044b \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u044b!';
+      toast.style.borderColor = 'var(--success)';
+      toast.style.color = 'var(--success)';
+      toast.classList.add('show');
+      setTimeout(function() { toast.classList.remove('show'); }, 4000);
+      form.reset();
+      updateProgress();
+    } catch (err) {
+      console.error('Error:', err);
+      var toast = document.getElementById('toast');
+      toast.textContent = '\u274c ' + (err.message || 'Tarmoq xatoligi');
+      toast.style.borderColor = 'var(--error)';
+      toast.style.color = 'var(--error)';
+      toast.classList.add('show');
+      setTimeout(function() { toast.classList.remove('show'); }, 5000);
+    }
+    submitBtn.classList.remove('loading');
+    updateProgress();
+  }
+
+  updateProgress();
+</script>
+
+</body>
+</html>
